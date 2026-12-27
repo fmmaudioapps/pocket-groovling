@@ -1,0 +1,28 @@
+Findi, Melo, Badum and Effi, the four Groovlings: our own characters and drawings.
+Copyright (c) 2026 FMM (FindUs Makes Music). All rights reserved, except what is allowed here.
+This text covers the characters, the numbers in src/sprites.c and every picture made from them.
+The code has its own licence, MIT: see LICENSE.
+
+You may:
+- show, share, film and post them together with Pocket Groovling;
+- pass them on unchanged as a part of this firmware and of changed versions of it, also inside a
+  player or an app. Scaling them or showing them on a screen is fine.
+
+You may not, without our written permission:
+- use them, or characters that are clearly made from them, for other products, games, apps, goods or
+  as a logo, also not with the help of a picture generator;
+- sell them on their own;
+- say or suggest that FMM made or supports your version.
+You can reach us here: https://findusmakesmusic.org/impressum/
+
+The names Groovling, Groovlings, Pocket Groovling, Findi, Melo, Badum, Effi and FMM are not part of the
+MIT licence. You may leave them in the code as they are, and say that your version is based on Pocket
+Groovling. Please give a changed version its own name.
+
+The words on the screen are drawn with the typeface Bungee, which has its own free licence, the SIL Open
+Font License 1.1.
+
+This permission stays for this version as long as you keep to these rules; later versions may come with
+other rules. The drawings come as they are, without any warranty.
+
+Built with "--no-pictures" the drawings are left out, and the MIT licence covers all code that remains.
