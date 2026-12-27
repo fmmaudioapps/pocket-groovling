@@ -22,6 +22,7 @@ int beat_render(float* out, int frames);           // adds nothing, writes; 4410
 int beat_step(char* kind, int* at, int* bar);       // did a step begin in the last piece; its sign in the rhythm, its place in the bar, which bar
 int beat_per(void);                                 // steps in a beat, 3 or 4
 int beat_runs(void);
+int beat_drums_on(void);                            // PLAY is on and he really drums
 int beat_has_low(void);                             // does the rhythm use two drums
 double beat_place(void);                            // in beats since the first one
 int beat_event(void);                               // 0, or how the last stroke was: 1 high, 2 low, 4 more for a loud one

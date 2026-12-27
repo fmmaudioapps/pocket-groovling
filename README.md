@@ -12,6 +12,8 @@
 2. Open [remotefm1.com](https://remotefm1.com) and drag the file onto the page.
 3. Hold a key. The whole band plays.
 
+**On an iPhone or iPad:** tap Download, save the file, and open it with the RemoteFM1 app.
+
 You don't need the "Source code" zip. It is only for people who want to change the instrument.
 
 **New here?** Press FX while the four ask you, or GLO at any time, for a short tour. A wrong knob or button ends it at once.
@@ -24,7 +26,7 @@ A free instrument: open source code, our own drawings. All sound is calculated, 
 
 Made by [FMM (FindUs Makes Music)](https://findusmakesmusic.org/).
 
-> **It is for the browser and for `.rfm1` players, programs that play FM-1 firmwares on a computer or phone.** Tried and working: the web player on [remotefm1.com](https://remotefm1.com) (27 December 2026). It was never tried on a real FM-1: **please do not put this file on a device.**
+> **It is for the browser and for `.rfm1` players, programs that play FM-1 firmwares on a computer or phone.** Tried and working: the web player on [remotefm1.com](https://remotefm1.com), with keys, knobs, buttons, the tour and settings that stay after a reload (27 December 2026). An earlier version also opened and played in the RemoteFM1 app for iPhone and iPad (26 December 2026). Not tried yet: Android and Ableton Move. It was never tried on a real FM-1: **please do not put this file on a device.**
 >
 > Unofficial. Not connected to the maker of the FM-1.
 
@@ -62,6 +64,8 @@ Hold a key and press another one: Melo glides on one breath. Alone, Effi's keys 
 
 They notice your notes and knobs, joke with each other when nothing happens, and fall asleep after the music.
 
+**Your settings stay** when your player saves them: singer, voice, groove, mood, the four knobs and the octave. The web player on remotefm1.com does. It needs a few seconds after your last change, so don't reload at once.
+
 **MIDI:** notes, pitch bend, clock, start, stop. Controllers 20 to 27: the settings. 28 to 31: the four tricks, on from 64. 16 to 18: a place the four look at (across, down, gone). 19: how many pictures a second somebody sees (0: our choice, 127: none).
 
 **One finger, one voice (MPE):** channels 2 to 16 carry one finger each, with a bend range of 48 half tones and controller 74 for up and down (64: untouched). Send both before the note. Channel 1 plays as usual, with a bend range of 2.
@@ -93,6 +97,7 @@ All code in here is our own. The names of the calls and the order of the places 
 
 ## What you may do with it
 
+- **Your music** is yours: make it, and release it if you like. We make no claim to the music you make with Pocket Groovling.
 - **The code** is open source under the MIT licence: use it, change it, learn from it. See `LICENSE`.
 - **The four Groovlings** may be shown, filmed and posted together with Pocket Groovling, and passed on with it, also with your changed version. They stay our characters, so not on other products or as a logo. See `LICENSE-ART`.
 - **A changed version** gets its own name. It is set in one line, `ID, NAME` in `build.py`.

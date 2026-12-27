@@ -8,9 +8,9 @@ if len(sys.argv) < 3: sys.exit(__doc__)
 here = os.path.dirname(os.path.abspath(__file__)); tools, out = sys.argv[1], sys.argv[2]; plain, small = '--no-pictures' in sys.argv, '--small' in sys.argv
 exe = '.exe' if os.name == 'nt' else ''
 ID, NAME = 'pocket_groovling', 'Pocket Groovling'      # a changed version gets its own name here, see LICENSE-ART
-VERSION, LICENCE = '1.0.1', 'MIT' if plain else 'MIT AND LicenseRef-Groovlings-Art'
+VERSION, LICENCE = '1.0.3', 'MIT' if plain else 'MIT AND LicenseRef-Groovlings-Art'
 SOURCE = next((a[9:] for a in sys.argv if a.startswith('--source=')), 'https://example.invalid/fmm/pocket-groovling@0000000')      # where exactly this source is public: address@commit
-MANIFEST = {"rfm1": 1, "abi": 6, "id": ID, "name": NAME, "version": VERSION, "license": LICENCE, "source_url": SOURCE, "authors": ["FMM (FindUs Makes Music)"], "wants": ["rd1"]}
+MANIFEST = {"rfm1": 1, "abi": 6, "id": ID, "name": NAME, "version": VERSION, "license": LICENCE, "source_url": SOURCE, "authors": ["FMM (FindUs Makes Music)"], "wants": ["rd1"], "built_by": "build.py of this source, clang"}
 CREDITS = NAME + ' by FMM (FindUs Makes Music), findusmakesmusic.org. Findi, Melo, Badum and Effi sing and drum for you.'
 SAYS = [f'-DID="{ID}"', f'-DNAME="{NAME}"', f'-DCREDITS="{CREDITS}"', f'-DVERSION="{VERSION}"', f'-DLICENCE="{LICENCE}"', f'-DSOURCE_URL="{SOURCE}"']
 with tempfile.TemporaryDirectory() as t:
@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as t:
             print(f'{name:10} program {text:7}  memory {data + bss:6}'); total = [total[0] + text + data, total[1] + data + bss, 0]
         print(f'together   program {total[0]:7}  memory {total[1]:6}')
     wasm = os.path.join(t, 'out.wasm'); pages = 24 if small or '--define=LEAN' in sys.argv else 128      # 8 MiB, as most players expect
-    subprocess.run([os.path.join(tools, 'wasm-ld' + exe), '--no-entry', '--strip-all', '--gc-sections', f'--initial-memory={pages * 65536}', f'--max-memory={pages * 65536}', '-z', 'stack-size=32768', '-o', wasm, *objects], check=True)
+    subprocess.run([os.path.join(tools, 'wasm-ld' + exe), '--no-entry', '--strip-all', '--gc-sections', '--export-table', f'--initial-memory={pages * 65536}', f'--max-memory={pages * 65536}', '-z', 'stack-size=32768', '-o', wasm, *objects], check=True)
     code = open(wasm, 'rb').read()
 def size(n):
     b = bytearray()
@@ -47,5 +47,6 @@ def size(n):
         if not n: return bytes(b)
 def card(name, text): body = size(len(name)) + name.encode() + text.encode(); return b'\0' + size(len(body)) + body
 def licence(first, name): return first + open(os.path.join(here, name), encoding='utf-8').read()
+if pages % 16 == 0: MANIFEST['memory_mib'] = pages // 16
 cards = card('rfm1', json.dumps(MANIFEST, separators=(',', ':'))) + card('rfm1.credits', CREDITS) + card('rfm1.license.0', licence('', 'LICENSE')) + (b'' if plain else card('rfm1.license.1', licence('Groovlings Art\n', 'LICENSE-ART')))
 open(out, 'wb').write(code + cards); print(os.path.basename(out), os.path.getsize(out), 'bytes')

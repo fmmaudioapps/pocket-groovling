@@ -469,7 +469,7 @@ static void write(int x, int y, const char* t, uint32_t colour) { write_big(x, y
 #define LIME 0xAF4B
 #define PLACE_WHO 1                                 // which of the knobs in the table below is SELECT: 1 above, 3 below
 static const struct { const char *does, *where, *done; uint8_t knobs; uint16_t buttons; } lessons[9] = { { 0, 0, 0, 0, 0 }, { "NEW HERE?", "PRESS FX", 0, 0, 1 << 0 }, { "HOLD A KEY", "JUST ONE", "THE BAND", 0, 0 },
-    { "TURN WHO", "KNOB SELECT", "WHO SINGS", 1 << PLACE_WHO, 0 }, { "TURN ONE OF", "THESE FOUR", "NEW VOICE", 0xf0, 0 }, { "HOLD ONE OF", "THESE FOUR", "EFFI DID IT", 0, 1 << 0 | 1 << 2 | 1 << 3 | 1 << 8 },
+    { "TURN WHO", "KNOB SELECT", "WHO SINGS", 1 << PLACE_WHO, 0 }, { "TURN ONE OF", "THESE FOUR", "NEW SOUND", 0xf0, 0 }, { "HOLD ONE OF", "THESE FOUR", "EFFI DID IT", 0, 1 << 0 | 1 << 2 | 1 << 3 | 1 << 8 },
     { "PRESS PLAY", "FOR A BEAT", "BADUM STAYS", 0, 1 << 10 }, { "TURN GROOVE", "KNOB ALGO", "YOUR DRUMMER", 1 << (4 - PLACE_WHO), 0 }, { "THAT IS ALL!", "AGAIN? GLO", 0, 0, 1 << 5 } };
 static void draw_panel(int x, int y)
 {
@@ -497,7 +497,7 @@ static void draw_lesson(void)
     }
     if (lesson < 2 || top + LINES <= 196) return;
     box(0, 196, SCREEN, 44, 0x1082); for (int i = 0; i < 6; ++i) box(i * 40 + 1, 196, 38, 3, i < lesson - 2 + lesson_done ? LIME : 0x39E7);
-    draw_panel(4, 202); write(89, 203, lesson_done ? "YES!" : lessons[lesson].does, lesson_done || lesson == 8 ? LIME : 0xFFFF); write(89, 221, lesson_done ? lessons[lesson].done : lessons[lesson].where, lesson_done ? LIME : lesson == 8 ? 0xFFFF : 0xC618);
+    draw_panel(4, 202); write(89, 203, lesson_done ? "YES!" : lessons[lesson].does, lesson_done || lesson == 8 ? LIME : 0xFFFF); write(89, 221, lesson_done ? lesson == 2 && who != ALL ? "LISTEN" : lessons[lesson].done : lessons[lesson].where, lesson_done ? LIME : lesson == 8 ? 0xFFFF : 0xC618);
 }
 static void draw_told(void)
 {

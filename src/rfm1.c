@@ -52,11 +52,20 @@ void stage_put(int y, int lines, const uint16_t* pixels) { __builtin_memcpy(pane
 #endif
 static uint8_t flash[FLASH];
 static const uint8_t no_keymap[256];                // we have none; empty, but really there
+// What a player asks for before rfm1_init. The functions stand in it once more as a list, in the order of the public description (HOST-ABI.md). That text says no player reads it; with an
+// empty list remotefm1.com never asked for anything to keep, so it is filled and the table it points into is given out as well.
+void rfm1_options(int, int, int, int); int rfm1_boot_options(int, int, int); void rfm1_init(int); void rfm1_tick(uint32_t); void rfm1_frame(void); void rfm1_idle(void); void rfm1_audio(int16_t*, int);
+int rfm1_midi_in(uint32_t); int rfm1_midi_out_take(int); void rfm1_stats(int, int); void rfm1_ui_info(char*, int); void rfm1_shutdown(void); int rfm1_halted(void);
+int rfm1_flash_stage(const uint8_t*, uint32_t); void* rfm1_flash(void); int rfm1_flash_dirty(void); int rfm1_flash_sync(void);
+static void no_dump(void) {}
+#define LIST(name) (const void*) rfm1_##name
 static const struct {
     uint32_t abi; const char *id, *name, *version, *source, *family, *licence, *gated; uint32_t flash_size; const char* buttons[NUM_BUTTONS];
     const void* params; uint32_t num_params; void* panel; const void* keymap; const void* calls[20]; const char* credits;
 } core = { 6, ID, NAME, VERSION, SOURCE_URL, ID, LICENCE, 0, sizeof flash,
-    { "FX", "SEL", "ENV", "LFO", "EDIT", "GLO", "HOME", "SAVE", "ARP", "SEQ", "PLAY", "REC", "OCT-", "OCT+" }, .panel = &panel, .keymap = no_keymap, .credits = CREDITS };   // asked for before rfm1_init
+    { "FX", "SEL", "ENV", "LFO", "EDIT", "GLO", "HOME", "SAVE", "ARP", "SEQ", "PLAY", "REC", "OCT-", "OCT+" }, .panel = &panel, .keymap = no_keymap, .credits = CREDITS,
+    .calls = { LIST(options), LIST(boot_options), LIST(init), LIST(tick), LIST(frame), LIST(idle), LIST(audio), LIST(midi_in), LIST(midi_out_take), (const void*) no_dump,
+        LIST(stats), LIST(ui_info), LIST(shutdown), LIST(halted), LIST(flash_stage), LIST(flash), LIST(flash_dirty), LIST(flash_sync), 0, 0 } };      // the last two only with a list of parameters
 static struct { uint8_t version, a; uint16_t size; uint32_t count; int8_t knob; uint8_t kind, b[2]; int16_t part; char name[17], value[17]; } readout = { .version = 1, .size = 48, .knob = -1 };
 
 #define AT(field) ((int) __builtin_offsetof(__typeof__(panel), field))
@@ -81,7 +90,6 @@ void EXPORT(rfm1_free)(int at) { if (at && given > 0 && --given == 0) taken = 0;
 void EXPORT(rfm1_options)(int a, int b, int c, int d) { (void) a; (void) b; (void) c; (void) d; }
 int EXPORT(rfm1_boot_options)(int a, int b, int c) { (void) a; (void) b; (void) c; return 1; }
 int EXPORT(rfm1_flash_stage)(const uint8_t* from, uint32_t n) { memset(flash, 0xff, sizeof flash); if (from) memcpy(flash, from, n < sizeof flash ? n : sizeof flash); return 1; }
-void EXPORT(rfm1_shutdown)(void) {}
 void EXPORT(rfm1_stats)(int a, int b) { (void) a; (void) b; }
 void EXPORT(rfm1_ui_info)(char* to, int n) { if (to && n > 0) to[0] = 0; }
 int EXPORT(rfm1_midi_out_take)(int at) { (void) at; return 0; }
@@ -120,7 +128,8 @@ static void tour_goes_on(void)
 {
     if (tour <= WELCOME) return;
     const uint32_t gone = now_ms - tour_at;
-    if (tour_done) { if (gone > 900) { known = 1; tour_show(tour + 1); } } else if (gone > (tour == THE_END ? 2200u : 20000u)) tour_leave(1);      // nobody follows it any more
+    // After the trick: when he drums already, PLAY would stop him, so that step is left out.
+    if (tour_done) { if (gone > 900) { known = 1; tour_show(tour == A_TRICK && beat_drums_on() ? GROOVE_KNOB : tour + 1); } } else if (gone > (tour == THE_END ? 2200u : 20000u)) tour_leave(1);      // nobody follows it any more
 }
 
 static void copy(char* to, const char* from) { int i = 0; for (; i < 16 && from[i]; ++i) to[i] = from[i]; to[i] = 0; }
@@ -222,26 +231,41 @@ const char* EXPORT(rfm1_label)(int i)
 int EXPORT(rfm1_labels_epoch)(void) { return tour == WELCOME ? 1 : 2; }      // one name changes when the welcome is gone
 void* EXPORT(rfm1_readout)(void) { shown_by_app = 1; return &readout; }   // whoever asks shows the values itself
 
+// ---- what a player keeps for us ------------------------------------------------------------------------------------------
+// It hands the bytes in before the start, and the counter moves with every write, so it knows when to save. Before the start
+// nothing of ours may write, or the bytes just handed in would be lost; afterwards they are brought up to date without being asked.
+// "PG1", the eight settings, and an S when the welcome was seen. As long as nothing changed since the start, nothing is written.
+static int started, writes; static char kept[9]; static int kept_known;
+static int good(const uint8_t* b)                   // can these be our settings? Anything else is a fresh start
+{
+    static const uint8_t most[8] = { 14, NUM_GROOVES - 1, 8, 50, 50, 50, 50, 21 };
+    if (b[0] != 'P' || b[1] != 'G' || b[2] != '1') return 0;
+    for (int i = 0; i < 8; ++i) if (b[4 + i] < '0' || b[4 + i] > '0' + most[i]) return 0;
+    return 1;
+}
+static void remember(void) { const char* now = settings(); for (int i = 0; i < 9; ++i) kept[i] = now[i]; kept_known = known; }
+static void keep_up(void)
+{
+    if (! started) return;
+    const char* now = settings(); int same = known == kept_known; for (int i = 0; i < 8; ++i) if (now[i] != kept[i]) same = 0;
+    if (same) return;
+    remember(); flash[0] = 'P'; flash[1] = 'G'; flash[2] = '1'; for (int i = 0; i < 8; ++i) flash[4 + i] = (uint8_t) kept[i]; flash[12] = known ? 'S' : 0xff; ++writes;
+}
+int EXPORT(rfm1_flash_dirty)(void) { keep_up(); return writes; }
 void EXPORT(rfm1_init)(int a)
 {
     (void) a;
     for (int i = 0; i < NUM_BUTTONS; ++i) panel.button_ids[i] = button_at[i];
     for (int i = 0; i < PANEL_KNOBS; ++i) { panel.knob_ids[i] = knob_at[i]; panel.knob_ways[i] = 1; }
     band_start(); stage_start(panel.screen); choose(0); take_mood(0); take_octave(0);
-    if (flash[0] == 'P' && flash[1] == 'G' && flash[2] == '1') { for (int i = 0; i < 8; ++i) use_setting(i, flash[4 + i] - '0'); known = flash[12] == 'S'; }      // as they were left
+    if (good(flash)) { for (int i = 0; i < 8; ++i) use_setting(i, flash[4 + i] - '0'); known = flash[12] == 'S'; }      // as they were left
     if (! known) tour_show(WELCOME);
+    started = 1; remember();
 }
-// A player that keeps our settings asks from time to time whether something is new.
-int EXPORT(rfm1_flash_dirty)(void)
-{
-    static int count; const char* now = settings(); const uint8_t was_seen = known ? 'S' : 0xff; int same = flash[0] == 'P' && flash[1] == 'G' && flash[2] == '1' && flash[12] == was_seen;
-    for (int i = 0; i < 8; ++i) if (flash[4 + i] != (uint8_t) now[i]) same = 0;
-    if (! same) { flash[0] = 'P'; flash[1] = 'G'; flash[2] = '1'; memcpy(flash + 4, now, 8); flash[12] = was_seen; ++count; }
-    return count;
-}
+void EXPORT(rfm1_shutdown)(void) { keep_up(); }
 int EXPORT(rfm1_flash_sync)(void) { return rfm1_flash_dirty(); }
-void* EXPORT(rfm1_flash)(void) { rfm1_flash_dirty(); return flash; }
-void EXPORT(rfm1_tick)(uint32_t ms) { now_ms = ms; look_at_panel(); tour_goes_on(); BandEvent e; while (band_event(&e)) stage_event(e.who, e.word);
+void* EXPORT(rfm1_flash)(void) { keep_up(); return flash; }
+void EXPORT(rfm1_tick)(uint32_t ms) { now_ms = ms; look_at_panel(); tour_goes_on(); if (ms % 250 == 0) keep_up(); BandEvent e; while (band_event(&e)) stage_event(e.who, e.word);
     const int b = beat_event(); if (b && (who == 0 || who == 3)) stage_beat(b); stage_work(ms); }
 // The volume knob. From 800 on it is all the way open; a player that never touches it hears everything.
 static void volume(int16_t* out, int frames)

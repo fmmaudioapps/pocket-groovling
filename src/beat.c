@@ -303,6 +303,7 @@ int beat_step(char* kind, int* at, int* bar)
 }
 int beat_per(void) { return grooves[S.row].per_beat; }
 int beat_runs(void) { return playing(); }
+int beat_drums_on(void) { return S.steady && (S.song || S.freely); }
 int beat_has_low(void) { return grooves[S.row].low.gain > 0 || grooves[S.row].low.air > 0; }
 double beat_place(void) { return (S.at - S.origin) / 24; }
 float beat_mouth(void) { return S.mouth; }
