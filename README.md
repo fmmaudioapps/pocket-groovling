@@ -14,6 +14,8 @@
 
 **On an iPhone or iPad:** tap Download, save the file, and open it with the RemoteFM1 app.
 
+**Do you have a real FM-1?** Then the robots should come out to play with you: with [RemoteFM1](https://remotefm1.com/installer/) on it, your FM-1 becomes the keys, the knobs and the screen, and Pocket Groovling runs in the player on your computer. We don't have an FM-1 here and have not tried this yet. If you do, [tell us how it went](../../issues)! Installing RemoteFM1 is your own decision, please read its page first. Pocket Groovling itself is not a file to install on the FM-1, and it doesn't run there without a computer.
+
 You don't need the "Source code" zip. It is only for people who want to change the instrument.
 
 **New here?** Press FX while the four ask you, or GLO at any time, for a short tour. A wrong knob or button ends it at once.
@@ -26,7 +28,7 @@ A free instrument: open source code, our own drawings. All sound is calculated, 
 
 Made by [FMM (FindUs Makes Music)](https://findusmakesmusic.org/).
 
-> **It is for the browser and for `.rfm1` players, programs that play FM-1 firmwares on a computer or phone.** Tried and working: the web player on [remotefm1.com](https://remotefm1.com), with keys, knobs, buttons, the tour and settings that stay after a reload (27 December 2026). An earlier version also opened and played in the RemoteFM1 app for iPhone and iPad (26 December 2026). Not tried yet: Android and Ableton Move. It was never tried on a real FM-1: **please do not put this file on a device.**
+> **It is for the browser and for `.rfm1` players, programs that play FM-1 firmwares on a computer or phone.** Tried and working: the web player on [remotefm1.com](https://remotefm1.com), with keys, knobs, buttons, the tour and settings that stay after a reload (27 December 2026). An earlier version also opened and played in the RemoteFM1 app for iPhone and iPad (26 December 2026). Not tried yet: Android and Ableton Move.
 >
 > Unofficial. Not connected to the maker of the FM-1.
 
